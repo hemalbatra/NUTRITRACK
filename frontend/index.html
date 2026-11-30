@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NutriTrack | Food Nutrition Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-icon">✦</span><div><strong>NutriTrack</strong><small>Food &amp; Nutrition Planner</small></div></div>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button type="button" class="tab active" data-view="dashboard">Dashboard</button>
+      <button type="button" class="tab" data-view="planner">Planner</button>
+      <button type="button" class="tab" data-view="favourites">Favourites <span class="tab-count" id="favTabCount">0</span></button>
+      <button type="button" class="tab" data-view="report">Report</button>
+      <button type="button" class="tab" data-view="tools">Tools</button>
+    </nav>
+    <span class="server-status" id="serverStatus">Connecting to Java...</span>
+  </header>
+  <main class="page">
+    <section class="view active" id="view-dashboard">
+      <div class="hero">
+        <div><p class="eyebrow">YOUR DAILY WELLNESS DASHBOARD</p><h1>Eat well. <em>Feel well.</em></h1>
+        <p class="hero-copy">Your numbers update automatically whenever you add, remove or change a food.</p></div>
+        <div class="hero-mark">🥑</div>
+      </div>
+      <div class="kpi-grid">
+        <article class="stat-card"><span>Calories consumed</span><strong id="calories">0</strong><small>kcal today</small></article>
+        <article class="stat-card"><span>Daily calorie goal</span><strong id="goalValue">2000</strong><small>kcal target</small></article>
+        <article class="stat-card"><span id="remainingLabel">Remaining</span><strong id="remainingValue">2000</strong><small>kcal</small></article>
+      </div>
+      <section class="panel goal-panel">
+        <div class="section-heading"><div><p class="eyebrow">DAILY TARGET</p><h2>Calorie goal</h2></div><span class="pill" id="goalStatus">In progress</span></div>
+        <div class="goal-row">
+          <div><strong id="goalConsumed">0</strong><span> of <b id="goalOf">2000</b> kcal (<b id="goalPercent">0%</b>)</span></div>
+          <form id="goalForm" class="inline-form"><input type="number" id="goalInput" min="500" max="10000" placeholder="Set goal (500-10000)" aria-label="New calorie goal"><button class="button button-dark">Update goal</button></form>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Calorie goal progress" aria-valuemin="0" aria-valuemax="100" id="goalTrack"><div id="progressBar" class="progress-fill"></div></div>
+        <p id="remaining" class="muted">2000 kcal remaining</p>
+      </section>
+      <div class="content-grid even-grid">
+        <section class="panel">
+          <p class="eyebrow">NUTRIENTS</p><h2>Nutrient progress</h2>
+          <p class="muted">Intake so far against daily targets worked out from your calorie goal (protein 20%, carbs 50%, fat 30% of calories, fibre 14 g per 1000 kcal).</p>
+          <div id="nutrientBars" class="nutrient-bars"></div>
+        </section>
+        <section class="panel">
+          <p class="eyebrow">MEAL-WISE</p><h2>Calorie distribution</h2>
+          <p class="muted">How today's calories are split across your four meals.</p>
+          <div class="dist-wrap">
+            <div class="donut" id="mealDonut" role="img" aria-label="Meal-wise calorie distribution"><div class="donut-hole"><strong id="donutTotal">0</strong><small>kcal</small></div></div>
+            <div id="mealBars" class="meal-bars"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="view" id="view-planner">
+      <div class="summary-strip panel">
+        <div><strong id="miniCalories">0</strong><span> / <span id="miniGoal">2000</span> kcal</span></div>
+        <div class="progress-track mini-track"><div id="miniBar" class="progress-fill"></div></div>
+        <span class="muted" id="miniRemaining">2000 kcal remaining</span>
+      </div>
+      <div class="content-grid">
+        <section class="panel food-panel">
+          <div class="section-heading"><div><p class="eyebrow">EXPLORE</p><h2>Food library</h2></div><span class="count" id="foodCount">40 foods</span></div>
+          <div class="segmented" role="group" aria-label="Show foods">
+            <button type="button" class="seg active" id="showAll">All foods</button>
+            <button type="button" class="seg" id="showFav">★ Favourites only</button>
+          </div>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="Search foods..." aria-label="Search foods">
+            <select id="categorySelect" aria-label="Category"><option>All</option><option>Fruits</option><option>Vegetables</option><option>Grains</option><option>Protein Foods</option><option>Dairy</option></select>
+            <select id="sortSelect" aria-label="Sort"><option value="name">Name</option><option value="calories">Lowest calories</option><option value="protein">Highest protein</option></select>
+          </div>
+          <div id="recentSearches" class="recent-searches"></div>
+          <div id="foodList" class="food-list"></div>
+        </section>
+        <section class="panel meals-panel">
+          <div class="section-heading"><div><p class="eyebrow">TODAY'S PLAN</p><h2>My meals</h2></div><button id="saveHistory" class="button button-light">Save day</button></div>
+          <div id="mealSections"></div>
+          <div class="meal-total"><span>Daily fibre</span><strong id="fibre">0 g</strong></div>
+        </section>
+      </div>
+    </section>
+    <section class="view" id="view-favourites">
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>My favourite foods</h2></div><span class="count" id="favCount">0 foods</span></div>
+        <p class="muted">Tap the ★ on any food card in the Planner to save it here. Favourites are kept in memory and reset when the server stops.</p>
+        <div id="favouriteList" class="food-list fav-grid"></div>
+      </section>
+    </section>
+    <section class="view" id="view-report">
+      <div class="report-toolbar">
+        <div><p class="eyebrow">DAILY REPORT</p><h2>Detailed nutrition report</h2></div>
+        <div class="toolbar-buttons"><button type="button" class="button button-light" id="refreshReport">Refresh</button><button type="button" class="button button-dark" id="printReport">🖨 Print report</button></div>
+      </div>
+      <article class="report-sheet" id="reportSheet"><p class="muted">Loading report...</p></article>
+    </section>
+    <section class="view" id="view-tools">
+      <div class="content-grid even-grid">
+        <section class="panel">
+          <p class="eyebrow">DISCOVER</p><h2>Protein picks</h2>
+          <p class="muted">Five foods with the highest protein per listed serving.</p>
+          <div id="recommendations" class="recommendations"></div>
+        </section>
+        <section class="panel">
+          <p class="eyebrow">COMPARE</p><h2>Compare two foods</h2>
+          <div class="compare-controls"><select id="compareA" aria-label="First food"></select><select id="compareB" aria-label="Second food"></select><button id="compareButton" class="button button-dark">Compare</button></div>
+          <div id="compareResult" class="compare-result muted">Choose two foods to compare their nutrition.</div>
+        </section>
+      </div>
+      <section class="panel custom-panel">
+        <p class="eyebrow">MAKE IT YOURS</p><h2>Add a custom food</h2>
+        <form id="customForm" class="custom-form">
+          <input name="name" placeholder="Food name" required aria-label="Food name">
+          <input name="serving" placeholder="Serving (e.g. 1 bowl)" value="1 serving" aria-label="Serving">
+          <select name="category" aria-label="Food category"><option>Protein Foods</option><option>Fruits</option><option>Vegetables</option><option>Grains</option><option>Dairy</option></select>
+          <input name="calories" type="number" min="0" step="0.1" placeholder="Calories" required aria-label="Calories">
+          <input name="protein" type="number" min="0" step="0.1" placeholder="Protein (g)" required aria-label="Protein">
+          <input name="carbs" type="number" min="0" step="0.1" placeholder="Carbs (g)" required aria-label="Carbs">
+          <input name="fat" type="number" min="0" step="0.1" placeholder="Fat (g)" required aria-label="Fat">
+          <input name="fibre" type="number" min="0" step="0.1" placeholder="Fibre (g)" required aria-label="Fibre">
+          <button class="button button-dark">Add food</button>
+        </form>
+        <p class="tiny-note">Custom foods, favourites, meals and history are stored in memory and reset when the Java application restarts.</p>
+      </section>
+      <section class="panel history-panel"><div class="section-heading"><div><p class="eyebrow">SESSION RECORD</p><h2>Meal history</h2></div></div><div id="historyList" class="muted">No saved days yet.</div></section>
+    </section>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <footer>NutriTrack · Approximate educational nutrition estimates, not medical advice. Data is held in memory and resets when the server stops.</footer>
+  <script src="script.js"></script>
+</body>
+</html>
